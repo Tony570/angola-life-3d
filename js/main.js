@@ -782,7 +782,7 @@ const doorDefs={
  sala:[{label:'QUARTO',dest:'quarto',side:'east',center:1.25,spanX:12,spanZ:10,spawn:{x:2.55,z:1.25},face:Math.PI/2},{label:'COZINHA',dest:'cozinha',side:'west',center:1.25,spanX:12,spanZ:10,spawn:{x:-2.55,z:1.25},face:-Math.PI/2}],
  quarto:[{label:'SALA',dest:'sala',side:'west',center:1.25,spanX:10,spanZ:9,spawn:{x:-2.55,z:1.25},face:-Math.PI/2},{label:'CASA DE BANHO',dest:'banheiro',side:'east',center:1.25,spanX:10,spanZ:9,spawn:{x:2.55,z:1.25},face:Math.PI/2}],
  cozinha:[{label:'SALA',dest:'sala',side:'east',center:1.25,spanX:9,spanZ:8,spawn:{x:2.55,z:1.25},face:Math.PI/2}],
- banheiro:[{label:'QUARTO',dest:'quarto',side:'west',center:1.25,spawn:{x:-2.55,z:1.25},face:-Math.PI/2}],
+ banheiro:[{label:'QUARTO',dest:'quarto',side:'west',center:1.25,spanX:10,spanZ:9,spawn:{x:-2.55,z:1.25},face:-Math.PI/2}],
  garagem:[{label:'VOLTAR PARA ANGOLA',dest:'city',side:'south',center:0,spawn:{x:14,z:-17.5,face:Math.PI}}],
  esquadra:[{label:'VOLTAR PARA ANGOLA',dest:'city',side:'south',center:0,spanX:18.4,spanZ:18.4,spawn:{x:28,z:-17.2,face:Math.PI}}],
  hospital:[{label:'SALA DE TRATAMENTO',dest:'hospital-tratamento',side:'east',center:0,spawn:{x:-2.55,z:0,face:Math.PI/2},hospitalDoor:true},{label:'CONSULTÓRIO MÉDICO',dest:'hospital-consultorio',side:'west',center:0,spawn:{x:2.55,z:0,face:-Math.PI/2},hospitalDoor:true},{label:'VOLTAR PARA ANGOLA',dest:'city',side:'south',center:0,spawn:{x:-28,z:-22.65,face:Math.PI}}],
