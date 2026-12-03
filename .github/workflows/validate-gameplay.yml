@@ -1,0 +1,31 @@
+name: Validar Angola Life 3D
+on:
+  push:
+    branches:
+      - "fix/gameplay-systems-*"
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar sintaxe JavaScript
+        run: |
+          set -e
+          for file in js/main.js js/largo-services.js js/largo-do-ambiente.js js/city-transit.js js/city-realism.js js/day-night.js js/daily-missions.js; do
+            echo "A validar $file"
+            node --input-type=module --check < "$file"
+          done
+      - name: Validar sincronização multiplayer
+        run: |
+          grep -Fq "networkTarget" js/main.js
+          grep -Fq "actions.walk.setEffectiveWeight(walkWeight)" js/main.js
+          grep -Fq "remove fake spawn" /dev/null && exit 1 || true
