@@ -25,7 +25,7 @@ const LARGO_ROUTE=[
 const ROUTES={full:FULL_ROUTE,povo:POVO_ROUTE,largo:LARGO_ROUTE};
 const DESTINATIONS=[
  {id:'povo-grande',label:'Angola',category:'Zona',fare:200,stopNode:'pg_14_14',x:0,z:0},
- {id:'hospital',label:'Hospital',category:'Saúde',fare:200,stopNode:'pg_m42_m14',x:-28,z:-28},
+ {id:'hospital',label:'Hospital',category:'Saúde',fare:200,stopNode:'pg_m70_14',x:-88,z:22},
  {id:'quarry',label:'Empresa da Pedreira',category:'Empresa',fare:200,stopNode:'pg_m14_m14',x:0,z:-28},
  {id:'market',label:'Mercado de Angola',category:'Comércio',fare:150,stopNode:'pg_42_14',x:28,z:0},
  {id:'car-shop',label:'Loja de Carros',category:'Comércio',fare:200,stopNode:'pg_m42_14',x:-28,z:0},
