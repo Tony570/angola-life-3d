@@ -32,6 +32,6 @@ jobs:
           grep -Fq "networkTarget" js/main.js
       - name: Validar economia inicial
         run: |
-          grep -Fq "balance set default 500000" supabase/migrations/20261203140000_gameplay_starter_wallet_and_rpc_consistency.sql
-          grep -Fq "values(v_uid,500000)" supabase/migrations/20261203140000_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "500.000 Kz" index.html
