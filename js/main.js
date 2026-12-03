@@ -317,7 +317,7 @@ async function boot(){
     results.forEach((result,index)=>{if(result.status==='rejected')console.warn('Serviço secundário '+index+' indisponível:',result.reason)});
     $('home-items').textContent=inventory.length;$('profile-items').textContent=inventory.length;
    });
-  }catch(error){console.error('Falha no arranque do Angola Life 3D:',error);showGameError('O jogo não conseguiu concluir o carregamento da conta.',error)}
+  }catch(error){console.error('Falha no arranque do Vida na Banda 3D:',error);showGameError('O jogo não conseguiu concluir o carregamento da conta.',error)}
  })();
  try{return await bootPromise}finally{bootPromise=null}
 }
