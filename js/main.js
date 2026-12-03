@@ -692,7 +692,7 @@ const light=new THREE.DirectionalLight(0xfff1df,kind==='avatar'?2.45:2.2);light.
 if(light.castShadow){light.shadow.mapSize.set(1024,1024);light.shadow.camera.near=.5;light.shadow.camera.far=80;light.shadow.camera.left=-18;light.shadow.camera.right=18;light.shadow.camera.top=18;light.shadow.camera.bottom=-18;light.shadow.bias=-.00015}
 scene.add(light);
 if(kind==='avatar'){const fill=new THREE.DirectionalLight(0xd9e8ff,1.05);fill.position.set(3,3,4);scene.add(fill);const rim=new THREE.DirectionalLight(0xffdca0,1.15);rim.position.set(0,4,-3);scene.add(rim)}
-let target=new THREE.Group();target.userData.characters=[];scene.add(target);let dayNightCycle=null,mixer=null,houseAvatar=null,playerVehicleRealtimeChannel=null,cityTransit=null,barWaitressAgents=[],barDjAgent=null,workAgents=[],barSceneActions=null,barCash=500,barCashKey='';const clock=new THREE.Clock();let cityCollisionBoxes=[],cityWorldEntrances=[],cityPoliceAgents=[],cityPoliceVehicles=[],cityDrivableCars=[],sceneSeatAnchors=[],speakerMeshes=[];let nearbySeat=null;const addCityCollision=(x,z,w,d,pad=.42)=>cityCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const cityBlocked=(x,z,radius=.38)=>cityCollisionBoxes.some(c=>{const dx=Math.max(c.minX-x,0,x-c.maxX),dz=Math.max(c.minZ-z,0,z-c.maxZ);return dx*dx+dz*dz<radius*radius});
+let target=new THREE.Group();target.userData.characters=[];scene.add(target);let dayNightCycle=null,mixer=null,houseAvatar=null,playerVehicleRealtimeChannel=null,cityTransit=null,barWaitressAgents=[],barDjAgent=null,workAgents=[],barSceneActions=null,barCash=500,barCashKey='';const clock=new THREE.Clock();let cityCollisionBoxes=[],roomCollisionBoxes=[],cityWorldEntrances=[],cityPoliceAgents=[],cityPoliceVehicles=[],cityDrivableCars=[],sceneSeatAnchors=[],speakerMeshes=[];let nearbySeat=null;const addCityCollision=(x,z,w,d,pad=.42)=>cityCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const addRoomCollision=(x,z,w,d,pad=.18)=>roomCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const blockedBy=(boxes,x,z,radius=.38)=>boxes.some(c=>{const dx=Math.max(c.minX-x,0,x-c.maxX),dz=Math.max(c.minZ-z,0,z-c.maxZ);return dx*dx+dz*dz<radius*radius});const cityBlocked=(x,z,radius=.38)=>blockedBy(cityCollisionBoxes,x,z,radius);const roomBlocked=(x,z,radius=.38)=>blockedBy(roomCollisionBoxes,x,z,radius);
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,m,x,y,z,parent=target){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 
@@ -710,18 +710,18 @@ function applyHomeDecorToRoom(roomName){
  const rug=new THREE.Mesh(new THREE.PlaneGeometry(2.65,1.85),mat(cfg.rugColor,.98));rug.rotation.x=-Math.PI/2;rug.position.set(0,-.012,.7);target.add(rug);
  for(const lamp of scene.children.filter(o=>o.isLight))lamp.intensity=cfg.lightsOn?lamp.intensity:lamp.intensity*.35;
  if(cfg.lightsOn){const light=new THREE.PointLight(0xffe4b2,1.1,10,2);light.position.set(0,2.8,0);target.add(light)}
- const wood=mat('#805b3f',.84),fabric=mat('#527b80',.92),soft=mat('#e9e7e1',.95),metal=mat('#555e62',.55);
+ const wood=mat('#805b3f',.84),fabric=mat('#527b80',.92),soft=mat('#e9e7e1',.95),metal=mat('#555e62',.55),upholstery=mat('#668d91',.94),darkWood=mat('#65452f',.9);
  for(const item of cfg.items||[]){
-  const g=new THREE.Group(),part=(w,h,d,material,x,y,z)=>box(w,h,d,material,x,y,z,g);
-  if(item.key==='sofa'){part(2.2,.38,.82,wood,0,.28,0);part(2.05,.56,.22,fabric,0,.72,-.3);part(.24,.62,.84,fabric,-.98,.56,0);part(.24,.62,.84,fabric,.98,.56,0);for(const x of [-.52,.52])part(.9,.2,.58,mat('#8aa9a7'),x,.58,.08)}
-  else if(item.key==='bed'){part(2.05,.3,2.45,wood,0,.18,0);part(1.95,.25,2.32,soft,0,.48,.04);part(2.12,1,.14,wood,0,.65,-1.2);part(.72,.14,.42,soft,-.48,.66,-.72);part(.72,.14,.42,soft,.48,.66,-.72)}
-  else if(item.key==='dining_table'){part(1.8,.14,1.2,wood,0,.9,0);for(const x of [-.72,.72])for(const z of [-.44,.44])part(.12,.84,.12,wood,x,.42,z);for(const x of [-1.28,1.28]){part(.55,.12,.55,fabric,x,.52,0);part(.55,.55,.12,fabric,x,.82,-.22)}}
-  else if(item.key==='wardrobe'){part(1.35,2.25,.62,wood,0,1.12,0);part(.62,2.05,.04,mat('#c79a6a'),-.33,1.12,.33);part(.62,2.05,.04,mat('#c79a6a'),.33,1.12,.33);part(.04,.2,.06,metal,-.08,1.12,.38);part(.04,.2,.06,metal,.08,1.12,.38)}
-  else if(item.key==='tv'){part(1.65,.55,.48,wood,0,.28,0);part(1.28,.88,.1,metal,0,1,0);part(1.16,.7,.025,mat('#315a69',.25),0,1.02,.06)}
+  const g=new THREE.Group(),part=(w,h,d,material,x,y,z)=>box(w,h,d,material,x,y,z,g),round=(rx,ry,rz,material,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),material);o.position.set(x,y,z);o.scale.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o},leg=(x,z,h=.42)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,h,12),darkWood);o.position.set(x,h/2,z);g.add(o)};
+  if(item.key==='sofa'){round(1.08,.2,.43,darkWood,0,.28,0);round(1.02,.32,.17,upholstery,0,.68,-.27);for(const x of [-.91,.91])round(.17,.34,.43,fabric,x,.54,0);for(const x of [-.5,.5])round(.46,.16,.34,mat('#8aa9a7'),x,.55,.07);for(const x of [-.82,.82])for(const z of [-.27,.27])leg(x,z,.22)}
+  else if(item.key==='bed'){round(1.02,.16,1.22,darkWood,0,.18,0);round(.96,.13,1.13,soft,0,.42,.04);round(1.05,.48,.09,wood,0,.64,-1.18);for(const x of [-.48,.48])round(.34,.09,.2,soft,x,.58,-.73);for(const x of [-.84,.84])for(const z of [-1,.98])leg(x,z,.2)}
+  else if(item.key==='dining_table'){round(.92,.09,.62,darkWood,0,.9,0);for(const x of [-.64,.64])for(const z of [-.4,.4])leg(x,z,.82);for(const x of [-1.28,1.28]){round(.3,.1,.3,upholstery,x,.53,0);round(.29,.32,.09,fabric,x,.83,-.23)}}
+  else if(item.key==='wardrobe'){round(.67,1.08,.3,wood,0,1.12,0);round(.29,.97,.025,mat('#c79a6a'),-.31,1.12,.305);round(.29,.97,.025,mat('#c79a6a'),.31,1.12,.305);for(const x of [-.08,.08]){const knob=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),metal);knob.position.set(x,1.12,.34);g.add(knob)}}
+  else if(item.key==='tv'){round(.78,.2,.23,wood,0,.28,0);round(.64,.43,.07,metal,0,.9,0);round(.57,.34,.025,mat('#315a69',.25),0,.92,.075)}
   else if(item.key==='lamp'){const base=new THREE.Mesh(new THREE.CylinderGeometry(.23,.28,.08,16),metal);base.position.y=.05;g.add(base);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,1.45,12),metal);pole.position.y=.8;g.add(pole);const shade=new THREE.Mesh(new THREE.ConeGeometry(.34,.42,16,1,true),mat('#e8d6ad'));shade.position.y=1.62;g.add(shade);if(cfg.lightsOn){const bulb=new THREE.PointLight(0xffd99a,.7,5);bulb.position.y=1.45;g.add(bulb)}}
   else if(item.key==='plant'){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.16,.4,14),mat('#a45f43'));pot.position.y=.2;g.add(pot);for(let i=0;i<7;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),mat(i%2?'#477b4b':'#67915b'));leaf.scale.set(.55,1.7,.55);leaf.position.set(Math.cos(i*Math.PI*2/7)*.16,.72,Math.sin(i*Math.PI*2/7)*.16);g.add(leaf)}}
   else if(item.key==='rug'){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1.5),mat(cfg.rugColor,.98));mesh.rotation.x=-Math.PI/2;mesh.position.y=.01;g.add(mesh)}
-  g.position.set(Number(item.x)||0,0,Number(item.z)||0);g.rotation.y=(Number(item.rotation)||0)*Math.PI/180;target.add(g);
+  g.position.set(Number(item.x)||0,0,Number(item.z)||0);g.rotation.y=(Number(item.rotation)||0)*Math.PI/180;target.add(g);const bounds={sofa:[2.35,1.05],bed:[2.2,2.55],dining_table:[3.1,1.45],wardrobe:[1.55,.9],tv:[1.8,.85],lamp:[.65,.65],plant:[.6,.6],rug:[2.1,1.5]}[item.key];if(bounds){const a=(Number(item.rotation)||0)*Math.PI/180,w=Math.abs(Math.cos(a))*bounds[0]+Math.abs(Math.sin(a))*bounds[1],d=Math.abs(Math.sin(a))*bounds[0]+Math.abs(Math.cos(a))*bounds[1];addRoomCollision(g.position.x,g.position.z,w,d,.16)}
  }
 }
 
@@ -1249,7 +1249,7 @@ function buildPoliceSectorLayout(){
  for(const x of [-8.1,-2.9,2.9,8.1])box(.16,3.05,6.1,wall,x,1.5,-4.9);
 }
 function buildRoom(name){
- workAgents.length=0;target.clear();target.userData.characters=[];sceneSeatAnchors.length=0;roomDoorMeshes=[];speakerMeshes.length=0;venueSpeakerIndicators.length=0;activeRoomDoor=null;scene.background=new THREE.Color(name==='garagem'?'#aebbc7':'#c6d0d7');
+ workAgents.length=0;target.clear();target.userData.characters=[];sceneSeatAnchors.length=0;roomCollisionBoxes=[];roomDoorMeshes=[];speakerMeshes.length=0;venueSpeakerIndicators.length=0;activeRoomDoor=null;scene.background=new THREE.Color(name==='garagem'?'#aebbc7':'#c6d0d7');
  if(LARGO_SERVICE_ROOMS.has(name)){buildLargoServiceInterior({THREE,target,kind:name,buildCharacter,avatar,addWorkAgent});return}
  if(name==='bar'){buildBarInterior();return}
  if(name==='bar-private-1'||name==='bar-private-2'){buildBarPrivateRoom(name);(doorDefs[name]||[]).forEach(addRoomDoor);return}
@@ -1907,22 +1907,22 @@ function buildVianaStreets(){
  }
  stones.count=stoneIndex;stones.instanceMatrix.needsUpdate=true;target.add(stones);
  // Pequeno jardim relvado ao lado do hospital, com canteiros e bancos simples.
- const lawnMat=mat('#4f963f',1),lawnEdge=mat('#c8c3a9',1),shrubMat=mat('#347a36',1);
+ const lawnMat=mat('#4f963f',1),lawnEdge=mat('#c8c3a9',1),shrubMat=mat('#347a36',1),parkPath=mat('#d6c9ad',.98);
  const benchMetal=mat('#6f777a',.82);
- box(8.2,.12,10.8,lawnEdge,-38.5,-.105,-28);
- box(7.8,.08,10.4,lawnMat,-38.5,-.025,-28);
+ box(15.2,.12,13.2,lawnEdge,-28,-.105,-28);box(14.8,.08,12.8,lawnMat,-28,-.025,-28);box(2.4,.035,10.5,parkPath,-28,-.012,-28);box(13.8,.035,1.5,parkPath,-28,-.012,-28);
+ /* relvado movido para o lote interior */
  // Canteiros baixos nas extremidades do relvado.
- [-32.7,-38.5,-44.3].forEach(z=>{
+ [-33,-28,-23].forEach(z=>{
   const bush=new THREE.Mesh(new THREE.SphereGeometry(.48,8,7),shrubMat);
-  bush.position.set(-38.5,.38,z);target.add(bush);
-  addCityCollision(-38.5,z,.8,.8,.08);
+  bush.position.set(-34.4,.38,z);target.add(bush);
+  addCityCollision(-34.4,z,.8,.8,.08);
  });
  // Dois bancos de jardim, sem bloquear a passagem.
  [-1,1].forEach(side=>{
-  box(1.45,.12,.42,mat('#805a3d',.9),-38.5+side*2.25,.48,-28);
-  box(.09,.48,.09,benchMetal,-39.05+side*2.25,.25,-28);
-  box(.09,.48,.09,benchMetal,-37.95+side*2.25,.25,-28);
-  sceneSeatAnchors.push({x:-38.5+side*2.25,z:-27.48,y:.54,rotation:0});
+  box(1.45,.12,.42,mat('#805a3d',.9),-28+side*4.1,.48,-28);
+  box(.09,.48,.09,benchMetal,-28+side*4.1-.55,.25,-28);
+  box(.09,.48,.09,benchMetal,-28+side*4.1+.55,.25,-28);
+  sceneSeatAnchors.push({x:-28+side*4.1,z:-27.48,y:.54,rotation:0});addCityCollision(-28+side*4.1,-28,1.6,.65,.08);
  });
  // Casas populares, quintais e vegetação para dar escala e vida ao bairro.
  const addTree=(x,z,scale=1)=>{
@@ -2223,7 +2223,7 @@ if((kind==='room'||kind==='city')&&houseAvatar&&!vehicleState&&!cityTransit?.isP
  const response=1-Math.exp(-(hasInput?8:6.5)*delta);velocityX+=(desiredX-velocityX)*response;velocityZ+=(desiredZ-velocityZ)*response;
  const limitX=kind==='city'?330:roomLimitX,limitZ=kind==='city'?330:roomLimitZ;
  const oldX=houseAvatar.position.x,oldZ=houseAvatar.position.z,nextX=THREE.MathUtils.clamp(oldX+velocityX*delta,-limitX,limitX),nextZ=THREE.MathUtils.clamp(oldZ+velocityZ*delta,-limitZ,limitZ);
- if(kind==='city'){const radius=.38;if(!cityBlocked(nextX,oldZ,radius)){houseAvatar.position.x=nextX}else velocityX=0;if(!cityBlocked(houseAvatar.position.x,nextZ,radius)){houseAvatar.position.z=nextZ}else velocityZ=0}else{houseAvatar.position.x=nextX;houseAvatar.position.z=nextZ}
+ if(kind==='city'){const radius=.42;if(!cityBlocked(nextX,oldZ,radius)){houseAvatar.position.x=nextX}else velocityX=0;if(!cityBlocked(houseAvatar.position.x,nextZ,radius)){houseAvatar.position.z=nextZ}else velocityZ=0}else{const radius=.42;if(!roomBlocked(nextX,oldZ,radius)){houseAvatar.position.x=nextX}else velocityX=0;if(!roomBlocked(houseAvatar.position.x,nextZ,radius)){houseAvatar.position.z=nextZ}else velocityZ=0}
  if(Math.abs(houseAvatar.position.x)>=limitX-.01)velocityX=0;if(Math.abs(houseAvatar.position.z)>=limitZ-.01)velocityZ=0;
  const speed=Math.hypot(velocityX,velocityZ),walking=speed>.035;
  if(walking){const wanted=Math.atan2(velocityX,velocityZ);let turn=(wanted-houseAvatar.rotation.y+Math.PI)%(Math.PI*2);if(turn<0)turn+=Math.PI*2;turn-=Math.PI;houseAvatar.rotation.y+=turn*(1-Math.exp(-8.5*delta))}
