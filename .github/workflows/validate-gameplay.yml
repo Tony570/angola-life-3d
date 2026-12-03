@@ -28,4 +28,5 @@ jobs:
         run: |
           grep -Fq "networkTarget" js/main.js
           grep -Fq "actions.walk.setEffectiveWeight(walkWeight)" js/main.js
-          grep -Fq "remove fake spawn" /dev/null && exit 1 || true
+          grep -Fq "networkTarget" js/main.js
+          grep -Fq "actions.walk.setEffectiveWeight(walkWeight)" js/main.js
