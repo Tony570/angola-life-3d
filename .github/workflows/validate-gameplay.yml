@@ -1,0 +1,37 @@
+name: Validar Angola Life 3D
+on:
+  push:
+    branches:
+      - "fix/gameplay-systems-*"
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar sintaxe JavaScript
+        run: |
+          set -e
+          for file in js/main.js js/largo-services.js js/largo-do-ambiente.js js/city-transit.js js/city-realism.js js/day-night.js js/daily-missions.js; do
+            echo "A validar $file"
+            node --input-type=module --check < "$file"
+          done
+      - name: Validar correcções de multiplayer e inventário
+        run: |
+          grep -Fq "payload.x==null||payload.z==null" js/main.js
+          grep -Fq "activeHouseVisit?.role==='host'" js/main.js
+          grep -Fq "(owned||[]).find" js/main.js
+          grep -Fq "networkTarget" js/main.js
+      - name: Validar economia inicial
+        run: |
+          grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "500.000 Kz" index.html
