@@ -670,6 +670,7 @@ async function openHomeDecorPanel(){
 }
 
 function makeRenderer(host,kind,roomName='sala',entrySpawn=null){
+let target=new THREE.Group();target.userData.characters=[];scene.add(target);let dayNightCycle=null,mixer=null,houseAvatar=null,playerVehicleRealtimeChannel=null,cityTransit=null,barWaitressAgents=[],barDjAgent=null,workAgents=[],barSceneActions=null,barCash=500,barCashKey='';const clock=new THREE.Clock();let cityCollisionBoxes=[],roomCollisionBoxes=[],cityWorldEntrances=[],cityPoliceAgents=[],cityPoliceVehicles=[],cityDrivableCars=[],sceneSeatAnchors=[],speakerMeshes=[];let nearbySeat=null;
 
 gameAudioState.currentVenue=kind==='room'&&(roomName==='bar'||roomName==='party')?roomName:null;
 if(gameAudioState.currentVenue){wakeGameAudio()}else stopVenueMusic();
@@ -693,7 +694,7 @@ const light=new THREE.DirectionalLight(0xfff1df,kind==='avatar'?2.45:2.2);light.
 if(light.castShadow){light.shadow.mapSize.set(1024,1024);light.shadow.camera.near=.5;light.shadow.camera.far=80;light.shadow.camera.left=-18;light.shadow.camera.right=18;light.shadow.camera.top=18;light.shadow.camera.bottom=-18;light.shadow.bias=-.00015}
 scene.add(light);
 if(kind==='avatar'){const fill=new THREE.DirectionalLight(0xd9e8ff,1.05);fill.position.set(3,3,4);scene.add(fill);const rim=new THREE.DirectionalLight(0xffdca0,1.15);rim.position.set(0,4,-3);scene.add(rim)}
-let target=new THREE.Group();target.userData.characters=[];scene.add(target);let dayNightCycle=null,mixer=null,houseAvatar=null,playerVehicleRealtimeChannel=null,cityTransit=null,barWaitressAgents=[],barDjAgent=null,workAgents=[],barSceneActions=null,barCash=500,barCashKey='';const clock=new THREE.Clock();let cityCollisionBoxes=[],roomCollisionBoxes=[],cityWorldEntrances=[],cityPoliceAgents=[],cityPoliceVehicles=[],cityDrivableCars=[],sceneSeatAnchors=[],speakerMeshes=[];let nearbySeat=null;const addCityCollision=(x,z,w,d,pad=.42)=>cityCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const addRoomCollision=(x,z,w,d,pad=.18)=>roomCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const blockedBy=(boxes,x,z,radius=.38)=>boxes.some(c=>{const dx=Math.max(c.minX-x,0,x-c.maxX),dz=Math.max(c.minZ-z,0,z-c.maxZ);return dx*dx+dz*dz<radius*radius});const cityBlocked=(x,z,radius=.38)=>blockedBy(cityCollisionBoxes,x,z,radius);const roomBlocked=(x,z,radius=.38)=>blockedBy(roomCollisionBoxes,x,z,radius);
+const addCityCollision=(x,z,w,d,pad=.42)=>cityCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const addRoomCollision=(x,z,w,d,pad=.18)=>roomCollisionBoxes.push({minX:x-w/2-pad,maxX:x+w/2+pad,minZ:z-d/2-pad,maxZ:z+d/2+pad});const blockedBy=(boxes,x,z,radius=.38)=>boxes.some(c=>{const dx=Math.max(c.minX-x,0,x-c.maxX),dz=Math.max(c.minZ-z,0,z-c.maxZ);return dx*dx+dz*dz<radius*radius});const cityBlocked=(x,z,radius=.38)=>blockedBy(cityCollisionBoxes,x,z,radius);const roomBlocked=(x,z,radius=.38)=>blockedBy(roomCollisionBoxes,x,z,radius);
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,m,x,y,z,parent=target){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 
