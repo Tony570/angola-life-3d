@@ -670,7 +670,6 @@ async function openHomeDecorPanel(){
 }
 
 function makeRenderer(host,kind,roomName='sala',entrySpawn=null){
-roomCollisionBoxes=[];
 gameAudioState.currentVenue=kind==='room'&&(roomName==='bar'||roomName==='party')?roomName:null;
 if(gameAudioState.currentVenue){wakeGameAudio()}else stopVenueMusic();
 host.querySelectorAll('canvas').forEach(c=>c.remove());
