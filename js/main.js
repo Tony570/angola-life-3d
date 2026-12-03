@@ -670,12 +670,13 @@ async function openHomeDecorPanel(){
 }
 
 function makeRenderer(host,kind,roomName='sala',entrySpawn=null){
+const scene=new THREE.Scene();scene.background=new THREE.Color(kind==='room'?'#c6d0d7':kind==='avatar'?'#211b29':'#58a9ed');
 let target=new THREE.Group();target.userData.characters=[];scene.add(target);let dayNightCycle=null,mixer=null,houseAvatar=null,playerVehicleRealtimeChannel=null,cityTransit=null,barWaitressAgents=[],barDjAgent=null,workAgents=[],barSceneActions=null,barCash=500,barCashKey='';const clock=new THREE.Clock();let cityCollisionBoxes=[],roomCollisionBoxes=[],cityWorldEntrances=[],cityPoliceAgents=[],cityPoliceVehicles=[],cityDrivableCars=[],sceneSeatAnchors=[],speakerMeshes=[];let nearbySeat=null;
 
 gameAudioState.currentVenue=kind==='room'&&(roomName==='bar'||roomName==='party')?roomName:null;
 if(gameAudioState.currentVenue){wakeGameAudio()}else stopVenueMusic();
 host.querySelectorAll('canvas').forEach(c=>c.remove());
-const scene=new THREE.Scene();scene.background=new THREE.Color(kind==='room'?'#c6d0d7':kind==='avatar'?'#211b29':'#58a9ed');
+
  const worldClock=$('world-time');if(worldClock)worldClock.classList.toggle('hidden',kind==='avatar');
 const hostSize=()=>({width:Math.max(1,Math.round(host.clientWidth||host.getBoundingClientRect().width||320)),height:Math.max(1,Math.round(host.clientHeight||host.getBoundingClientRect().height||(kind==='avatar'?420:320)))});const initialSize=hostSize();const camera=new THREE.PerspectiveCamera(42,initialSize.width/initialSize.height,.1,kind==='city'?900:100);
 camera.position.set(kind==='room'?0:0,kind==='room'?2.5:1.6,kind==='room'?10.5:5.4);
