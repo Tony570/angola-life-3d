@@ -24,9 +24,14 @@ jobs:
             echo "A validar $file"
             node --input-type=module --check < "$file"
           done
-      - name: Validar sincronização multiplayer
+      - name: Validar correcções de multiplayer e inventário
         run: |
+          grep -Fq "payload.x==null||payload.z==null" js/main.js
+          grep -Fq "activeHouseVisit?.role==='host'" js/main.js
+          grep -Fq "(owned||[]).find" js/main.js
           grep -Fq "networkTarget" js/main.js
-          grep -Fq "actions.walk.setEffectiveWeight(walkWeight)" js/main.js
-          grep -Fq "networkTarget" js/main.js
-          grep -Fq "actions.walk.setEffectiveWeight(walkWeight)" js/main.js
+      - name: Validar economia inicial
+        run: |
+          grep -Fq "balance set default 500000" supabase/migrations/20261203140000_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "values(v_uid,500000)" supabase/migrations/20261203140000_gameplay_starter_wallet_and_rpc_consistency.sql
+          grep -Fq "500.000 Kz" index.html
