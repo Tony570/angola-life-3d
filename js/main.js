@@ -670,6 +670,7 @@ async function openHomeDecorPanel(){
 }
 
 function makeRenderer(host,kind,roomName='sala',entrySpawn=null){
+roomCollisionBoxes=[];
 gameAudioState.currentVenue=kind==='room'&&(roomName==='bar'||roomName==='party')?roomName:null;
 if(gameAudioState.currentVenue){wakeGameAudio()}else stopVenueMusic();
 host.querySelectorAll('canvas').forEach(c=>c.remove());
@@ -1711,6 +1712,10 @@ function buildHospitalCampus(){
  // Colisões apenas nos muros; o portão central permanece transitável.
  addCityCollision(-84+leftX,28,.24,23,.08);addCityCollision(-84+rightX,28,.24,23,.08);
  addCityCollision(-84,28+backZ,27,.24,.08);
+ // Paredes exteriores do edifício, mantendo livre o vão central da entrada.
+ addCityCollision(-84-9.8,28,.35,17,.22);addCityCollision(-84+9.8,28,.35,17,.22);
+ addCityCollision(-84,36.5,19.6,.35,.22);
+ addCityCollision(-84-4.4,19.5,10.8,.35,.22);addCityCollision(-84+4.4,19.5,10.8,.35,.22);
  addCityCollision(-84-8.875,28+frontZ,10.25,.24,.08);addCityCollision(-84+8.875,28+frontZ,10.25,.24,.08);
 }
 function buildVianaOtherBuildings(){
