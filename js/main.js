@@ -1716,9 +1716,11 @@ function buildHospitalCampus(){
  addCityCollision(-88+leftX*.8,28,.24*.8,23*.8,.08);addCityCollision(-88+rightX*.8,28,.24*.8,23*.8,.08);
  addCityCollision(-88,28+backZ*.8,27*.8,.24*.8,.08);
  // Paredes exteriores do edifício, mantendo livre o vão central da entrada.
- addCityCollision(-88-9.8*.8,28,.35*.8,17*.8,.22);addCityCollision(-88+9.8*.8,28,.35*.8,17*.8,.22);
- addCityCollision(-88,28+8.5*.8,19.6*.8,.35*.8,.22);
- addCityCollision(-88-4.4*.8,28-8.5*.8,10.8*.8,.35*.8,.22);addCityCollision(-88+4.4*.8,28-8.5*.8,10.8*.8,.35*.8,.22);
+ // Colisões alinhadas com as dimensões reais do edifício, mantendo a porta frontal livre.
+ const hospitalHalfW=15.5*1.1*.8/2,hospitalHalfD=9.5*1.1*.8/2,hospitalDoorHalf=2.2*.8/2,hospitalSegment=(hospitalHalfW*2-hospitalDoorHalf*2)/2,hospitalSegmentOffset=(hospitalHalfW+hospitalDoorHalf)/2;
+ addCityCollision(-88-hospitalHalfW,28,.35*.8,hospitalHalfD*2,.12);addCityCollision(-88+hospitalHalfW,28,.35*.8,hospitalHalfD*2,.12);
+ addCityCollision(-88,28+hospitalHalfD,hospitalHalfW*2,.35*.8,.12);
+ addCityCollision(-88-hospitalSegmentOffset,28-hospitalHalfD,hospitalSegment,.35*.8,.12);addCityCollision(-88+hospitalSegmentOffset,28-hospitalHalfD,hospitalSegment,.35*.8,.12);
  addCityCollision(-88-8.875*.8,28+frontZ*.8,10.25*.8,.24*.8,.08);addCityCollision(-88+8.875*.8,28+frontZ*.8,10.25*.8,.24*.8,.08);
 }
 function buildVianaOtherBuildings(){
