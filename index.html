@@ -67,7 +67,7 @@
       const cacheNames = await caches.keys();
       await Promise.all(cacheNames.filter(name => name.startsWith('angola-life-3d-')).map(name => caches.delete(name)));
     }
-    await import('./js/main.js?v=renderer-fix-a42a9e3');
+    await import('./js/main.js?v=realtime-chat-beaeb36');
   } catch (error) {
     const host = document.getElementById('global-message');
     if (host) {
