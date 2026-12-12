@@ -18,6 +18,21 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Vida na Banda 3D">
 <meta name="twitter:description" content="Um mundo virtual online inspirado em Angola. Cria o teu personagem e começa a tua vida na cidade.">
+<meta name="application-name" content="Vida na Banda 3D">
+<meta name="keywords" content="Vida na Banda 3D, jogo 3D, jogo virtual, Angola, mundo virtual, avatar, jogo de navegador">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "Vida na Banda 3D",
+  "url": "https://tony570.github.io/angola-life-3d/",
+  "description": "Jogo virtual 3D para navegador inspirado em Angola. Cria e personaliza o teu personagem, explora a cidade e começa a tua vida na tua primeira casa.",
+  "inLanguage": "pt-PT",
+  "genre": ["Simulação", "Mundo virtual"],
+  "gamePlatform": "Navegador web",
+  "applicationCategory": "GameApplication"
+}
+</script>
 <link rel="stylesheet" href="css/style.css?v=gameplay-systems-20261203">
 </head>
 <body>
@@ -29,7 +44,13 @@
  <form id="update-password-form" class="hidden"><h2>Definir nova palavra-passe</h2><p class="muted">Escolhe uma palavra-passe nova com pelo menos 6 caracteres.</p><label>Nova palavra-passe</label><input id="new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Nova palavra-passe"><label>Confirmar palavra-passe</label><input id="confirm-new-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Repete a palavra-passe"><button style="width:100%;margin-top:18px">Guardar nova palavra-passe</button></form>
  <form id="signup-form" class="hidden"><h2>Cria a tua conta</h2><p class="muted">Escolhe se preferes usar Gmail/email ou número de telefone.</p><label>Nome de jogador</label><input id="signup-name" required minlength="3" maxlength="20" placeholder="Escolhe um nome"><label>Registar com</label><select id="signup-method"><option value="email">Gmail / Email</option><option value="phone">Número de telefone</option></select><label id="signup-id-label">Gmail ou email</label><input id="signup-identifier" type="email" required autocomplete="email" placeholder="teu@gmail.com"><label>Palavra-passe</label><input id="signup-password" type="password" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"><button style="width:100%;margin-top:18px">Criar conta</button></form>
  <div id="phone-verify" class="hidden"><h2>Confirmar número</h2><p class="muted">Enviámos um código de 6 dígitos por SMS. Introduz o código para activar a conta.</p><label>Código SMS</label><input id="phone-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button id="verify-phone" style="width:100%;margin-top:18px" type="button">Confirmar número</button></div>
- <div id="auth-message" class="notice" role="status"></div><p class="footer-note">Ao criares conta, o teu perfil e inventário ficam associados à tua conta.</p></div>
+ <div id="auth-message" class="notice" role="status"></div><p class="footer-note">Ao criares conta, o teu perfil e inventário ficam associados à tua conta.</p>
+ <section aria-labelledby="about-game-title" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+  <h2 id="about-game-title" style="font-size:18px;margin:0 0 8px">Sobre o Vida na Banda 3D</h2>
+  <p class="muted" style="font-size:13px;line-height:1.6;margin:0 0 9px">O Vida na Banda 3D é um jogo de simulação e mundo virtual para navegador, inspirado na vida urbana de Angola. Aqui podes criar a tua identidade, personalizar um avatar 3D e iniciar uma nova história na cidade.</p>
+  <p class="muted" style="font-size:13px;line-height:1.6;margin:0 0 9px">Explora a tua primeira casa, percorre os espaços disponíveis e consulta o teu inventário e guarda-roupa. O jogo foi pensado para telemóveis e computadores, com uma experiência em português.</p>
+  <p class="muted" style="font-size:13px;line-height:1.6;margin:0">Entra no mundo do Vida na Banda 3D, cria a tua conta e acompanha a evolução deste projecto de jogo virtual angolano.</p>
+ </section></div>
 </section>
 <section id="game" class="app hidden">
 <div id="life-hud">
