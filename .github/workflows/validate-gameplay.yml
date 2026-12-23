@@ -24,6 +24,24 @@ jobs:
             echo "A validar $file"
             node --input-type=module --check < "$file"
           done
+      - name: Validar service worker e ficheiros da cache offline
+        run: |
+          node --input-type=module --check < sw.js
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('sw.js', 'utf8');
+          const match = source.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+          if (!match) throw new Error('APP_SHELL não encontrado em sw.js');
+          const entries = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map(item => item[1]);
+          if (entries.length === 0) throw new Error('APP_SHELL está vazio');
+          if (new Set(entries).size !== entries.length) throw new Error('APP_SHELL contém caminhos duplicados');
+          for (const entry of entries) {
+            if (!entry.startsWith('./')) throw new Error('APP_SHELL deve conter apenas caminhos relativos da mesma origem: ' + entry);
+            const path = entry.replace(/^\.\//, '');
+            if (path && !fs.existsSync(path)) throw new Error('Ficheiro da cache não encontrado: ' + entry);
+          }
+          console.log('APP_SHELL validado: ' + entries.length + ' entradas, sem caminhos duplicados ou ficheiros em falta.');
+          NODE
       - name: Validar correcções de multiplayer e inventário
         run: |
           grep -Fq "payload.x==null||payload.z==null" js/main.js
