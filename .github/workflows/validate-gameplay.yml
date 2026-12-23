@@ -36,6 +36,7 @@ jobs:
           if (entries.length === 0) throw new Error('APP_SHELL está vazio');
           if (new Set(entries).size !== entries.length) throw new Error('APP_SHELL contém caminhos duplicados');
           for (const entry of entries) {
+            if (!entry.startsWith('./')) throw new Error('APP_SHELL deve conter apenas caminhos relativos da mesma origem: ' + entry);
             const path = entry.replace(/^\.\//, '');
             if (path && !fs.existsSync(path)) throw new Error('Ficheiro da cache não encontrado: ' + entry);
           }
