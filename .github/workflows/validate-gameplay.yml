@@ -35,3 +35,22 @@ jobs:
           grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "500.000 Kz" index.html
+      - name: Proteger mensagens de erro contra injecção HTML
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('js/main.js', 'utf8');
+          const start = source.indexOf('function showGameError(');
+          if (start < 0) throw new Error('showGameError não encontrado');
+          const nextDeclaration = source.indexOf('\nlet playerResidence=', start);
+          if (nextDeclaration < 0) throw new Error('Não foi possível delimitar showGameError');
+          const handler = source.slice(start, nextDeclaration);
+          if (!/title\.textContent\s*=\s*message/.test(handler) || !/detail\.textContent\s*=/.test(handler)) {
+            throw new Error('Mensagens de erro devem ser inseridas através de textContent');
+          }
+          const unsafeSink = /(?:\.innerHTML\s*=|\.outerHTML\s*=|\.insertAdjacentHTML\s*\(|\bdocument\.write\s*\()/;
+          if (unsafeSink.test(handler)) {
+            throw new Error('Não usar sinks HTML para apresentar conteúdo de erro');
+          }
+          console.log('Mensagens críticas usam textContent e não contêm sinks HTML inseguros.');
+          NODE
