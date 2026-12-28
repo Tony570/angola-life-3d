@@ -42,13 +42,13 @@ jobs:
           const source = readFileSync('js/main.js', 'utf8');
           const start = source.indexOf('function showGameError(');
           if (start < 0) throw new Error('showGameError não encontrado');
-          const nextDeclaration = source.indexOf('\\nlet playerResidence=', start);
+          const nextDeclaration = source.indexOf('\nlet playerResidence=', start);
           if (nextDeclaration < 0) throw new Error('Não foi possível delimitar showGameError');
           const handler = source.slice(start, nextDeclaration);
-          if (!/title\\.textContent\\s*=\\s*message/.test(handler) || !/detail\\.textContent\\s*=/.test(handler)) {
+          if (!/title\.textContent\s*=\s*message/.test(handler) || !/detail\.textContent\s*=/.test(handler)) {
             throw new Error('Mensagens de erro devem ser inseridas através de textContent');
           }
-          const unsafeSink = /(?:\\.innerHTML\\s*=|\\.outerHTML\\s*=|\\.insertAdjacentHTML\\s*\\(|\\bdocument\\.write\\s*\\()/;
+          const unsafeSink = /(?:\.innerHTML\s*=|\.outerHTML\s*=|\.insertAdjacentHTML\s*\(|\bdocument\.write\s*\()/;
           if (unsafeSink.test(handler)) {
             throw new Error('Não usar sinks HTML para apresentar conteúdo de erro');
           }
