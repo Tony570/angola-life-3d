@@ -41,14 +41,16 @@ jobs:
           import { readFileSync } from 'node:fs';
           const source = readFileSync('js/main.js', 'utf8');
           const start = source.indexOf('function showGameError(');
-          const end = source.indexOf('\n}', start);
-          if (start < 0 || end < 0) throw new Error('showGameError não encontrado');
-          const handler = source.slice(start, end);
-          if (!handler.includes('title.textContent=message') || !handler.includes('detail.textContent=')) {
+          if (start < 0) throw new Error('showGameError não encontrado');
+          const nextDeclaration = source.indexOf('\\nlet playerResidence=', start);
+          if (nextDeclaration < 0) throw new Error('Não foi possível delimitar showGameError');
+          const handler = source.slice(start, nextDeclaration);
+          if (!/title\\.textContent\\s*=\\s*message/.test(handler) || !/detail\\.textContent\\s*=/.test(handler)) {
             throw new Error('Mensagens de erro devem ser inseridas através de textContent');
           }
-          if (/\.innerHTML\s*=/.test(handler)) {
-            throw new Error('Não usar innerHTML para conteúdo de erro');
+          const unsafeSink = /(?:\\.innerHTML\\s*=|\\.outerHTML\\s*=|\\.insertAdjacentHTML\\s*\\(|\\bdocument\\.write\\s*\\()/;
+          if (unsafeSink.test(handler)) {
+            throw new Error('Não usar sinks HTML para apresentar conteúdo de erro');
           }
-          console.log('Mensagens críticas usam textContent; nenhuma atribuição innerHTML encontrada.');
+          console.log('Mensagens críticas usam textContent e não contêm sinks HTML inseguros.');
           NODE
