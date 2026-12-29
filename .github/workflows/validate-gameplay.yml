@@ -35,3 +35,26 @@ jobs:
           grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "500.000 Kz" index.html
+      - name: Validar base móvel e controlos de toque
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const html = readFileSync('index.html', 'utf8');
+          const viewport = html.match(/<meta\\s+name=["']viewport["'][^>]*>/i)?.[0] || '';
+          if (!/width=device-width/i.test(viewport) || !/viewport-fit=cover/i.test(viewport)) {
+            throw new Error('A página deve manter viewport responsivo e viewport-fit=cover.');
+          }
+          const movePad = html.match(/<div\\s+id=["']move-pad["'][^>]*>([\\s\\S]*?)<\\/div>/i);
+          if (!movePad || !/aria-label=["']Controlos de movimento["']/i.test(movePad[0])) {
+            throw new Error('O painel de movimento deve ter um nome acessível.');
+          }
+          const movementButtons = [...movePad[1].matchAll(/<button\\b([^>]*)>/gi)];
+          if (movementButtons.length !== 4 || movementButtons.some(([, attrs]) => !/type=["']button["']/i.test(attrs) || !/data-move=["'](?:forward|backward|left|right)["']/i.test(attrs))) {
+            throw new Error('Os quatro controlos de movimento devem ser botões explícitos e identificados.');
+          }
+          const vehicleControls = html.match(/<div\\s+id=["']vehicle-controls["'][^>]*>/i)?.[0] || '';
+          if (!/aria-label=["']Controlos do veículo["']/i.test(vehicleControls)) {
+            throw new Error('Os controlos do veículo devem ter um nome acessível.');
+          }
+          console.log('Viewport móvel e controlos de toque acessíveis confirmados.');
+          NODE
