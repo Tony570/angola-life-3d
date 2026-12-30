@@ -35,3 +35,21 @@ jobs:
           grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "500.000 Kz" index.html
+      - name: Validar limites e escape das mensagens do chat
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('js/main.js', 'utf8');
+          if (!source.includes('id="life-chat-input" maxlength="400"')) {
+            throw new Error('O chat público deve limitar mensagens a 400 caracteres.');
+          }
+          if (!source.includes('id="life-private-input" maxlength="2000"')) {
+            throw new Error('O chat privado deve limitar mensagens a 2000 caracteres.');
+          }
+          const escapeFunction = source.match(/function escapeLife\\(v\\)\\{[^\\n]*\\}/)?.[0] || '';
+          const requiredEscapes = ["'&':'&amp;'", "'<':'&lt;'", "'>':'&gt;'", "'\"':'&quot;'", "\"'\":'&#39;'"];
+          if (!escapeFunction.includes(".replace(/[&<>\"']/g") || requiredEscapes.some(value => !escapeFunction.includes(value))) {
+            throw new Error('As mensagens e nomes do chat devem escapar os cinco caracteres HTML especiais.');
+          }
+          console.log('Limites do chat público/privado e escape HTML confirmados.');
+          NODE
