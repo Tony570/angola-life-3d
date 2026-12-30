@@ -46,7 +46,7 @@ jobs:
           if (!source.includes('id="life-private-input" maxlength="2000"')) {
             throw new Error('O chat privado deve limitar mensagens a 2000 caracteres.');
           }
-          const escapeFunction = source.match(/function escapeLife\\(v\\)\\{[^\\n]*\\}/)?.[0] || '';
+          const escapeFunction = source.split('\\n').find(line => line.startsWith('function escapeLife(v){')) || '';
           const requiredEscapes = ["'&':'&amp;'", "'<':'&lt;'", "'>':'&gt;'", "'\"':'&quot;'", "\"'\":'&#39;'"];
           if (!escapeFunction.includes(".replace(/[&<>\"']/g") || requiredEscapes.some(value => !escapeFunction.includes(value))) {
             throw new Error('As mensagens e nomes do chat devem escapar os cinco caracteres HTML especiais.');
