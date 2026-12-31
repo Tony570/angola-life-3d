@@ -51,5 +51,16 @@ jobs:
           if (!escapeFunction.includes(".replace(/[&<>\"']/g") || requiredEscapes.some(value => !escapeFunction.includes(value))) {
             throw new Error('As mensagens e nomes do chat devem escapar os cinco caracteres HTML especiais.');
           }
-          console.log('Limites do chat público/privado e escape HTML confirmados.');
+          const functionMatch = source.match(/^function escapeLife\\(v\\)\\{[^\\n]*\\}$/m);
+          if (!functionMatch) {
+            throw new Error('Não foi possível localizar a função escapeLife para teste funcional.');
+          }
+          const escapeLife = new Function(`${functionMatch[0]}; return escapeLife;`)();
+          if (escapeLife('&<>"\'') !== '&amp;&lt;&gt;&quot;&#39;') {
+            throw new Error('O escape HTML não converteu correctamente os cinco caracteres especiais.');
+          }
+          if (escapeLife(null) !== '') {
+            throw new Error('A função escapeLife deve tratar valores nulos sem produzir texto.');
+          }
+          console.log('Limites e testes funcionais de escape HTML do chat confirmados.');
           NODE
