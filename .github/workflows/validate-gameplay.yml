@@ -35,3 +35,53 @@ jobs:
           grep -Fq "balance set default 500000" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "values(v_uid,500000)" supabase/migrations/20261203075154_gameplay_starter_wallet_and_rpc_consistency.sql
           grep -Fq "500.000 Kz" index.html
+      - name: Validar sincronização suave e coordenadas remotas
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('js/main.js', 'utf8');
+          const required = [
+            'payload.x==null||payload.z==null',
+            'if(!Number.isFinite(x)||!Number.isFinite(z))return',
+            'networkTarget.set(x,-.03,z)',
+            'character.position.lerp(character.userData.networkTarget,blend)',
+            'const blend=1-Math.exp(-16*delta)',
+            'character.userData.networkRotation'
+          ];
+          const missing = required.filter(fragment => !source.includes(fragment));
+          if (missing.length) {
+            throw new Error('Sincronização remota perdeu validações ou interpolação: ' + missing.join(', '));
+          }
+          const citySync = source.includes("activeCityRemoteSync=payload=>") && source.includes("remote.userData.networkTarget.set(x,-.03,z)");
+          const houseSync = source.includes("activeHouseGuestSync=payload=>") && source.includes("guest.userData.networkTarget.set(x,-.03,z)");
+          if (!citySync || !houseSync) {
+            throw new Error('A cidade e as visitas às casas devem actualizar destinos remotos sem teletransporte.');
+          }
+          console.log('Validação de coordenadas, destinos remotos e interpolação da cidade/casa aprovada.');
+          NODE
+      - name: Validar limpeza da presença e filtragem de eventos próprios
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('js/main.js', 'utf8');
+          const start = source.indexOf('async function startSocialRealtime(){');
+          const end = source.indexOf("\n}\n", start);
+          if (start < 0 || end < 0) throw new Error('Não foi possível localizar startSocialRealtime.');
+          const realtime = source.slice(start, end + 2);
+          const required = [
+            ".on('presence',{event:'sync'}",
+            'channel.presenceState()',
+            'if(!onlineIds.has(id))',
+            'socialRemoteStates.delete(id)',
+            'activeCityRemoteSync?.(offline)',
+            'activeHouseGuestSync?.(offline)',
+            ".on('broadcast',{event:'player_state'}",
+            'payload.user_id===user.id',
+            'socialRemoteStates.set(payload.user_id,payload)'
+          ];
+          const missing = required.filter(fragment => !realtime.includes(fragment));
+          if (missing.length) {
+            throw new Error('Presença Realtime perdeu limpeza de jogadores offline ou filtro de eventos próprios: ' + missing.join(', '));
+          }
+          console.log('Validação de remoção de jogadores offline e filtragem do próprio broadcast aprovada.');
+          NODE
