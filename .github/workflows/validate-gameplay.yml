@@ -59,3 +59,29 @@ jobs:
           }
           console.log('Validação de coordenadas, destinos remotos e interpolação da cidade/casa aprovada.');
           NODE
+      - name: Validar limpeza da presença e filtragem de eventos próprios
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('js/main.js', 'utf8');
+          const start = source.indexOf('async function startSocialRealtime(){');
+          const end = source.indexOf("\n}\n", start);
+          if (start < 0 || end < 0) throw new Error('Não foi possível localizar startSocialRealtime.');
+          const realtime = source.slice(start, end + 2);
+          const required = [
+            ".on('presence',{event:'sync'}",
+            'channel.presenceState()',
+            'if(!onlineIds.has(id))',
+            'socialRemoteStates.delete(id)',
+            'activeCityRemoteSync?.(offline)',
+            'activeHouseGuestSync?.(offline)',
+            ".on('broadcast',{event:'player_state'}",
+            'payload.user_id===user.id',
+            'socialRemoteStates.set(payload.user_id,payload)'
+          ];
+          const missing = required.filter(fragment => !realtime.includes(fragment));
+          if (missing.length) {
+            throw new Error('Presença Realtime perdeu limpeza de jogadores offline ou filtro de eventos próprios: ' + missing.join(', '));
+          }
+          console.log('Validação de remoção de jogadores offline e filtragem do próprio broadcast aprovada.');
+          NODE
